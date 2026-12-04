@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_contact') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="sh-card p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-2"><i class="bi bi-envelope-paper text-primary me-2"></i>Contact Directory Support</h1>
+        <p class="text-muted small mb-4">Questions about hospital verification, correction requests, or technical feedback? Send a message below.</p>
+        <form method="post" action="{{ url_for('public.contact') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Full Name *</label>
+              <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email Address *</label>
+              <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tamil Nadu District</label>
+              <select name="district" class="form-select">
+                <option value="">Select District (Optional)</option>
+                {% for d in districts %}
+                  <option value="{{ d }}">{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Subject *</label>
+              <input type="text" name="subject" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Message *</label>
+              <textarea name="message" rows="4" class="form-control" required placeholder="Do not include sensitive personal medical records here."></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary px-4">Send Message</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="sh-emergency-box mb-4">
+        <h2 class="h5 fw-bold mb-2"><i class="bi bi-telephone-inbound-fill me-2"></i>Tamil Nadu Emergency Helplines</h2>
+        <ul class="list-unstyled mb-0 small lh-lg">
+          <li><strong>108</strong> &ndash; Tamil Nadu Emergency Ambulance Service (24x7 Free)</li>
+          <li><strong>112</strong> &ndash; National Emergency Response Number</li>
+          <li><strong>104</strong> &ndash; Tamil Nadu Health Information &amp; Counselling Helpline</li>
+          <li><strong>1098</strong> &ndash; Childline India Emergency Support</li>
+        </ul>
+      </div>
+      <div class="sh-card p-4">
+        <h3 class="h6 fw-bold text-primary">Directory Verification Desk (Demo Contact)</h3>
+        <p class="small text-muted mb-1">DMS Campus, Teynampet, Chennai &ndash; 600006, Tamil Nadu</p>
+        <p class="small text-muted mb-0">Support Hours: Monday &ndash; Saturday, 9:30 AM &ndash; 5:30 PM IST</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

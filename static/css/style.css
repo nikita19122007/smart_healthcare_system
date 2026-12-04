@@ -1,0 +1,225 @@
+/* Smart Healthcare – Hospital & Doctor Discovery Portal (White & Light-Blue Theme) */
+
+:root {
+  --sh-primary: #0b6bcb;
+  --sh-primary-dark: #074e96;
+  --sh-primary-light: #e8f3ff;
+  --sh-surface: #ffffff;
+  --sh-bg-soft: #f5f9ff;
+  --sh-border: #d8e6f6;
+  --sh-text: #102a43;
+  --sh-muted: #526880;
+  --sh-success: #0f8b6d;
+  --sh-warning: #c57600;
+  --sh-danger: #c62828;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--sh-bg-soft);
+  color: var(--sh-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Emergency Top Strip */
+.emergency-strip {
+  background: linear-gradient(90deg, #b71c1c, #d32f2f);
+  color: #ffffff;
+  font-size: 0.86rem;
+  padding: 0.45rem 0;
+}
+
+/* Navbar */
+.sh-navbar {
+  background-color: var(--sh-surface);
+  border-bottom: 1px solid var(--sh-border);
+  box-shadow: 0 2px 12px rgba(11, 107, 203, 0.06);
+}
+
+.sh-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0b6bcb, #38bdf8);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.nav-link {
+  color: var(--sh-text);
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem !important;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background-color: var(--sh-primary-light);
+  color: var(--sh-primary-dark);
+}
+
+/* Hero Section */
+.sh-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #e8f3ff 60%, #d8ecff 100%);
+  border-bottom: 1px solid var(--sh-border);
+}
+
+.sh-hero-card {
+  background-color: var(--sh-surface);
+  border: 1px solid var(--sh-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(11, 107, 203, 0.09);
+}
+
+/* Cards & Panels */
+.sh-card {
+  background-color: var(--sh-surface);
+  border: 1px solid var(--sh-border);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(16, 42, 67, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sh-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(11, 107, 203, 0.09);
+}
+
+.sh-stat-card {
+  background: var(--sh-surface);
+  border: 1px solid var(--sh-border);
+  border-radius: 14px;
+  padding: 1.2rem;
+}
+
+.sh-stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--sh-primary-light);
+  color: var(--sh-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+/* Badges */
+.badge-verified {
+  background-color: #e6f7f1;
+  color: #0b6e55;
+  border: 1px solid #b3e8d8;
+}
+
+.badge-pending {
+  background-color: #fff6e0;
+  color: #8f5300;
+  border: 1px solid #ffe09e;
+}
+
+.badge-rejected {
+  background-color: #fde8e8;
+  color: #a61b1b;
+  border: 1px solid #f7bdbd;
+}
+
+.badge-demo {
+  background-color: #eef2ff;
+  color: #3730a3;
+  border: 1px dashed #818cf8;
+  font-weight: 600;
+}
+
+.badge-soft-blue {
+  background-color: var(--sh-primary-light);
+  color: var(--sh-primary-dark);
+  border: 1px solid #c7e0fb;
+}
+
+/* Symptom Quick Chips */
+.symptom-chip {
+  background-color: var(--sh-surface);
+  border: 1px solid #bfd8f5;
+  color: var(--sh-primary-dark);
+  border-radius: 999px;
+  padding: 0.32rem 0.85rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.symptom-chip:hover {
+  background-color: var(--sh-primary);
+  color: #ffffff;
+  border-color: var(--sh-primary);
+}
+
+/* Non-diagnostic & Emergency Callouts */
+.sh-disclaimer {
+  background-color: #f0f7ff;
+  border-left: 4px solid var(--sh-primary);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  font-size: 0.92rem;
+}
+
+.sh-emergency-box {
+  background-color: #fff5f5;
+  border: 2px solid #dc2626;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  color: #7f1d1d;
+}
+
+/* Leaflet Map Containers */
+.sh-map {
+  width: 100%;
+  height: 380px;
+  border-radius: 12px;
+  border: 1px solid var(--sh-border);
+  z-index: 1;
+}
+
+.sh-map-sm {
+  height: 290px;
+}
+
+/* Floating Comparison Tray */
+.compare-tray {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 1030;
+  background: #ffffff;
+  border: 2px solid var(--sh-primary);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(11, 107, 203, 0.22);
+  padding: 0.85rem 1.15rem;
+  max-width: 340px;
+}
+
+/* Footer */
+.sh-footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--sh-border);
+  color: var(--sh-muted);
+}
+
+.btn-primary {
+  background-color: var(--sh-primary);
+  border-color: var(--sh-primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--sh-primary-dark);
+  border-color: var(--sh-primary-dark);
+}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_about') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="sh-card p-4 p-md-5">
+        <span class="badge badge-soft-blue mb-2">Tamil Nadu Public Directory Initiative</span>
+        <h1 class="h2 fw-bold mb-3">About Smart Healthcare &ndash; Hospital &amp; Doctor Discovery Portal</h1>
+        <p class="text-secondary">
+          Smart Healthcare is an open-source, centralized hospital and doctor discovery portal tailored for
+          Tamil Nadu, India. It helps residents quickly locate Admin-verified hospitals, clinics, and medical specialists
+          across all 38 districts using free and open-source technologies.
+        </p>
+
+        <h2 class="h5 fw-bold mt-4 text-primary">How Verification Works</h2>
+        <ol class="text-secondary small lh-lg">
+          <li><strong>Hospital Registration:</strong> Hospitals submit official license/registration numbers, address, Tamil Nadu district, 6-digit pincode, facilities, specializations, and supporting documents.</li>
+          <li><strong>Pending Quarantine:</strong> Every new hospital and newly submitted doctor starts in <code>pending</code> status and is hidden from public search until verified.</li>
+          <li><strong>Admin Review &amp; Audit Trail:</strong> Administrators inspect uploaded documents and approve, reject, or suspend listings with recorded remarks in <code>verification_records</code>.</li>
+          <li><strong>Reusable Doctor Profiles:</strong> A verified doctor identified by a unique Medical Council Registration Number can practice at and be linked to multiple approved hospitals with hospital-specific consultation timings.</li>
+        </ol>
+
+        <h2 class="h5 fw-bold mt-4 text-primary">Important Limitations &amp; Non-Diagnostic Scope</h2>
+        <ul class="text-secondary small lh-lg">
+          <li><strong>Not a Medical Diagnosis:</strong> The symptom-to-specialty guide uses transparent Python keyword rules solely to suggest relevant departments for directory navigation.</li>
+          <li><strong>Not for Emergencies:</strong> For chest pain, breathing distress, stroke signs, accidents, or severe symptoms, call <strong>108 / 112</strong> immediately instead of browsing online listings.</li>
+          <li><strong>No Paid External APIs:</strong> Built completely with free/open-source HTML, Bootstrap 5, Leaflet + OpenStreetMap, Python Flask, and MySQL Community Edition (with local SQLite fallback when MySQL is unavailable).</li>
+          <li><strong>Demo Data Transparency:</strong> Sample hospitals and doctors included for demonstration are visibly marked with a <code>DEMO DATA</code> badge.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="sh-card p-4 mb-4">
+        <h3 class="h6 fw-bold text-primary"><i class="bi bi-lock-fill me-2"></i>Privacy-First Patient Policy</h3>
+        <p class="small text-muted mb-0">{{ t('privacy_promise') }}</p>
+      </div>
+      <div class="sh-card p-4">
+        <h3 class="h6 fw-bold text-primary"><i class="bi bi-database-check me-2"></i>Runtime Environment</h3>
+        <p class="small text-muted mb-2">
+          Active DB Backend:
+          <strong class="text-dark">{{ 'MySQL Community Edition' if active_backend == 'mysql' else 'Local SQLite Fallback' }}</strong>
+        </p>
+        <p class="small text-muted mb-0">
+          When MySQL Community Edition is configured in <code>.env</code>, all queries run directly against MySQL; otherwise, the portal uses a matching relational SQLite schema locally so beginners can run and test immediately.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_hospital_register') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="sh-card p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+          <div>
+            <span class="badge badge-soft-blue mb-2">Tamil Nadu Hospital Onboarding</span>
+            <h1 class="h3 fw-bold mb-1">Hospital Registration</h1>
+            <p class="text-muted small mb-0">New registrations remain in <strong>Pending</strong> state until verified and approved by a portal Administrator.</p>
+          </div>
+          <a href="{{ url_for('auth.hospital_login') }}" class="btn btn-sm btn-outline-primary">Already Approved? Login &rarr;</a>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.hospital_register') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <h2 class="h6 fw-bold text-primary border-bottom pb-2 mb-3">1. Official Hospital &amp; Location Details</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Official Hospital Name *</label>
+              <input type="text" name="hospital_name" class="form-control" value="{{ form_data.get('hospital_name', '') }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Registration / License No. *</label>
+              <input type="text" name="registration_number" class="form-control" placeholder="e.g. TN-CEA-2026-001" value="{{ form_data.get('registration_number', '') }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Hospital Type *</label>
+              <select name="hospital_type" class="form-select" required>
+                <option value="">Choose...</option>
+                {% for ht in hospital_types %}
+                  <option value="{{ ht }}" {% if form_data.get('hospital_type') == ht %}selected{% endif %}>{{ ht }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Street Address *</label>
+              <input type="text" name="address" class="form-control" value="{{ form_data.get('address', '') }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">City / Town *</label>
+              <input type="text" name="city" class="form-control" value="{{ form_data.get('city', '') }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Tamil Nadu District *</label>
+              <select id="districtCoordSelect" name="district" class="form-select" required>
+                <option value="">Select District...</option>
+                {% for d in districts %}
+                  <option value="{{ d }}" {% if form_data.get('district') == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Pincode (6-digit TN) *</label>
+              <input type="text" name="pincode" class="form-control" pattern="6\d{5}" placeholder="600001" value="{{ form_data.get('pincode', '') }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Hospital Phone *</label>
+              <input type="text" name="phone" class="form-control" placeholder="044-24350101" value="{{ form_data.get('phone', '') }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Latitude (Optional)</label>
+              <input id="latitudeInput" type="text" name="latitude" class="form-control" placeholder="13.0827" value="{{ form_data.get('latitude', '') }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Longitude (Optional)</label>
+              <input id="longitudeInput" type="text" name="longitude" class="form-control" placeholder="80.2707" value="{{ form_data.get('longitude', '') }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Website (Optional)</label>
+              <input type="url" name="website" class="form-control" placeholder="https://..." value="{{ form_data.get('website', '') }}">
+            </div>
+            <div class="col-md-6 d-flex align-items-end gap-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="emergCheck" name="emergency_available" value="1" {% if form_data.get('emergency_available') == '1' %}checked{% endif %}>
+                <label class="form-check-label fw-semibold" for="emergCheck">Emergency Care Available</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="247Check" name="is_24x7" value="1" {% if form_data.get('is_24x7') == '1' %}checked{% endif %}>
+                <label class="form-check-label fw-semibold" for="247Check">Open 24x7</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Hospital Overview</label>
+              <textarea name="description" rows="2" class="form-control" placeholder="Brief description of services, departments, and accessibility">{{ form_data.get('description', '') }}</textarea>
+            </div>
+          </div>
+
+          <h2 class="h6 fw-bold text-primary border-bottom pb-2 mb-3">2. Specializations &amp; Facilities</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Medical Specializations * (select at least one)</label>
+              <div class="border rounded p-3 bg-light" style="max-height: 220px; overflow-y: auto;">
+                {% set chosen_specs = form_data.getlist('specializations') if form_data else [] %}
+                {% for sp in specializations %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="specializations" value="{{ sp.id }}" id="sp_{{ sp.id }}" {% if sp.id|string in chosen_specs %}checked{% endif %}>
+                    <label class="form-check-label small" for="sp_{{ sp.id }}">{{ sp.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Available Facilities</label>
+              <div class="border rounded p-3 bg-light" style="max-height: 220px; overflow-y: auto;">
+                {% set chosen_facs = form_data.getlist('facilities') if form_data else [] %}
+                {% for fac in facilities %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="facilities" value="{{ fac.id }}" id="fac_{{ fac.id }}" {% if fac.id|string in chosen_facs %}checked{% endif %}>
+                    <label class="form-check-label small" for="fac_{{ fac.id }}">{{ fac.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <h2 class="h6 fw-bold text-primary border-bottom pb-2 mb-3">3. Supporting Verification Document &amp; Login Account</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Document Type *</label>
+              <select name="document_type" class="form-select">
+                <option value="TN Clinical Establishment Certificate">TN Clinical Establishment Certificate</option>
+                <option value="Government Hospital Authorization">Government Hospital Authorization</option>
+                <option value="Trust / Society Registration">Trust / Society Registration</option>
+                <option value="NABH / Accreditation Proof">NABH / Accreditation Proof</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Upload Supporting Document (PDF, PNG, JPG, max 5 MB) *</label>
+              <input type="file" name="supporting_document" class="form-control" accept=".pdf,.png,.jpg,.jpeg" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Authorized Contact Person *</label>
+              <input type="text" name="contact_person" class="form-control" value="{{ form_data.get('contact_person', '') }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Official Login Email *</label>
+              <input type="email" name="email" class="form-control" value="{{ form_data.get('email', '') }}" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-semibold">Password *</label>
+              <input type="password" name="password" class="form-control" minlength="8" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-semibold">Confirm *</label>
+              <input type="password" name="confirm_password" class="form-control" minlength="8" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg px-4">
+            <i class="bi bi-send-check me-2"></i>Submit Registration for Admin Verification
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.TN_DISTRICT_COORDS = {{ district_coords | tojson }};
+</script>
+{% endblock %}

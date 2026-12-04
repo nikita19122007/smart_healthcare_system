@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}{{ hospital.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">{{ t('nav_home') }}</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('public.hospital_search') }}">{{ t('nav_hospitals') }}</a></li>
+      <li class="breadcrumb-item active">{{ hospital.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="sh-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div class="d-flex flex-wrap gap-1">
+            {% if hospital.verification_status == 'approved' %}
+              <span class="badge badge-verified"><i class="bi bi-patch-check-fill me-1"></i>{{ t('verified_badge') }}</span>
+            {% else %}
+              <span class="badge badge-pending">{{ hospital.verification_status|upper }}</span>
+            {% endif %}
+            <span class="badge badge-soft-blue">{{ hospital.hospital_type }}</span>
+            {% if hospital.is_demo %}<span class="badge badge-demo">{{ t('demo_badge') }}</span>{% endif %}
+            {% if hospital.emergency_available %}<span class="badge bg-danger-subtle text-danger">{{ t('emergency_24x7') }}</span>{% endif %}
+            {% if hospital.is_24x7 %}<span class="badge bg-info-subtle text-info-emphasis">24x7 Open</span>{% endif %}
+          </div>
+          <div class="form-check">
+            <input class="form-check-input compare-checkbox" type="checkbox" value="{{ hospital.id }}" id="cmpDetail_{{ hospital.id }}">
+            <label class="form-check-label small fw-semibold" for="cmpDetail_{{ hospital.id }}">{{ t('add_to_compare') }}</label>
+          </div>
+        </div>
+
+        <h1 class="h3 fw-bold mb-2">{{ hospital.name }}</h1>
+        <p class="text-secondary mb-3">{{ hospital.description or 'Verified healthcare institution in Tamil Nadu.' }}</p>
+
+        <div class="row g-3 small mb-3">
+          <div class="col-md-6">
+            <div><strong>Registration No:</strong> <code>{{ hospital.registration_number }}</code></div>
+            <div><strong>Address:</strong> {{ hospital.address }}, {{ hospital.city }}</div>
+            <div><strong>District &amp; Pincode:</strong> {{ hospital.district }} &ndash; {{ hospital.pincode }}</div>
+          </div>
+          <div class="col-md-6">
+            <div><strong>Phone:</strong> {{ hospital.phone }}</div>
+            <div><strong>Email:</strong> {{ hospital.email }}</div>
+            {% if hospital.website %}
+              <div><strong>Website:</strong> <a href="{{ hospital.website }}" target="_blank" rel="noopener">{{ hospital.website }}</a></div>
+            {% endif %}
+          </div>
+        </div>
+
+        <hr>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <h2 class="h6 fw-bold text-primary">Medical Specializations</h2>
+            <div class="d-flex flex-wrap gap-1">
+              {% for sp in hospital.specializations %}
+                <span class="badge bg-light text-dark border">{{ sp.name_ta if lang == 'ta' else sp.name }}</span>
+              {% else %}
+                <span class="small text-muted">No specializations listed.</span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <h2 class="h6 fw-bold text-primary">Hospital Facilities</h2>
+            <div class="d-flex flex-wrap gap-1">
+              {% for fac in hospital.facilities %}
+                <span class="badge bg-primary-subtle text-primary-emphasis">{{ fac.name_ta if lang == 'ta' else fac.name }}</span>
+              {% else %}
+                <span class="small text-muted">No facilities listed.</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctors Roster -->
+      <div class="sh-card p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-person-badge text-primary me-2"></i>Verified Doctors at This Hospital ({{ doctors|length }})</h2>
+        {% if doctors %}
+          <div class="row g-3">
+            {% for d in doctors %}
+              <div class="col-md-6">
+                <div class="p-3 rounded border bg-light h-100">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <span class="badge badge-soft-blue">{{ d.specialization_name_ta if lang == 'ta' else d.specialization_name }}</span>
+                    <span class="badge {% if d.availability_status == 'available' %}bg-success-subtle text-success{% elif d.availability_status == 'on_leave' %}bg-warning-subtle text-warning-emphasis{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                      {{ d.availability_status|replace('_', ' ')|title }}
+                    </span>
+                  </div>
+                  <div class="fw-bold">{{ d.full_name }}</div>
+                  <div class="small text-muted mb-1">{{ d.qualification }} &bull; {{ d.experience_years }} yrs exp</div>
+                  <div class="small text-muted mb-1">Reg No: <code>{{ d.medical_council_reg_no }}</code></div>
+                  <div class="small"><strong>Timings:</strong> {{ d.consultation_days }}, {{ d.consultation_timings }}</div>
+                  {% if d.other_hospitals %}
+                    <div class="small text-primary mt-2 pt-2 border-top">
+                      Also practices at:
+                      {% for oh in d.other_hospitals %}
+                        <a href="{{ url_for('public.hospital_details', hospital_id=oh.hospital_id) }}" class="text-decoration-none">{{ oh.hospital_name }}</a>{% if not loop.last %}, {% endif %}
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No active verified doctors are currently listed at this hospital.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="sh-card p-3 mb-4">
+        <h2 class="h6 fw-bold mb-2"><i class="bi bi-geo-alt text-primary me-1"></i>OpenStreetMap Location</h2>
+        <div id="hospitalSingleMap" class="sh-map sh-map-sm mb-2"></div>
+        <div class="small text-muted">Coordinates: {{ hospital.latitude }}, {{ hospital.longitude }}</div>
+        <a class="btn btn-sm btn-outline-primary w-100 mt-2" target="_blank" rel="noopener"
+           href="https://www.openstreetmap.org/?mlat={{ hospital.latitude }}&mlon={{ hospital.longitude }}#map=15/{{ hospital.latitude }}/{{ hospital.longitude }}">
+          Open in OpenStreetMap &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    window.initHospitalDirectoryMap("hospitalSingleMap", [{
+      id: {{ hospital.id }},
+      name: {{ hospital.name | tojson }},
+      type: {{ hospital.hospital_type | tojson }},
+      city: {{ hospital.city | tojson }},
+      district: {{ hospital.district | tojson }},
+      pincode: {{ hospital.pincode | tojson }},
+      lat: {{ hospital.latitude }},
+      lng: {{ hospital.longitude }},
+      emergency: {{ 'true' if hospital.emergency_available else 'false' }},
+      url: {{ url_for('public.hospital_details', hospital_id=hospital.id) | tojson }}
+    }]);
+  });
+</script>
+{% endblock %}

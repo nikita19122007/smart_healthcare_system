@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_home') }}{% endblock %}
+
+{% block content %}
+<section class="sh-hero py-5">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge badge-soft-blue px-3 py-2 rounded-pill mb-3">
+          <i class="bi bi-geo-alt-fill me-1"></i>{{ t('hero_badge') }}
+        </span>
+        <h1 class="display-6 fw-bold mb-3">{{ t('hero_title') }}</h1>
+        <p class="lead text-muted mb-4">{{ t('hero_subtitle') }}</p>
+
+        <!-- Symptom-guided Search Form -->
+        <div class="sh-hero-card p-3 p-md-4">
+          <h2 class="h6 fw-bold text-primary mb-2">
+            <i class="bi bi-search-heart me-1"></i>{{ t('symptom_guide_title') }}
+          </h2>
+          <form method="get" action="{{ url_for('public.doctor_search') }}" class="row g-2">
+            <div class="col-md-7">
+              <input id="homeSymptomsInput" type="text" name="symptoms" class="form-control form-control-lg"
+                     placeholder="{{ t('search_placeholder') }}">
+            </div>
+            <div class="col-md-3">
+              <select name="district" class="form-select form-select-lg">
+                <option value="">{{ t('all_districts') }}</option>
+                {% for d in districts %}
+                  <option value="{{ d }}">{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2 d-grid">
+              <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <span class="small text-muted align-self-center me-1">Quick symptoms:</span>
+            {% for chip in symptom_chips[:6] %}
+              <button type="button" class="symptom-chip"
+                      data-symptom-chip="{{ chip.query }}"
+                      data-target="homeSymptomsInput"
+                      data-auto-submit="true">
+                {{ chip.ta if lang == 'ta' else chip.en }}
+              </button>
+            {% endfor %}
+          </div>
+
+          <div class="sh-disclaimer mt-3 mb-0">
+            <i class="bi bi-info-circle-fill text-primary me-1"></i>
+            {{ t('non_diagnostic_disclaimer') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="sh-stat-card h-100">
+              <div class="sh-stat-icon mb-2"><i class="bi bi-hospital"></i></div>
+              <div class="fs-2 fw-bold text-primary">{{ stats.hospitals }}</div>
+              <div class="small text-muted">{{ t('quick_stats_hospitals') }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="sh-stat-card h-100">
+              <div class="sh-stat-icon mb-2"><i class="bi bi-person-badge"></i></div>
+              <div class="fs-2 fw-bold text-primary">{{ stats.doctors }}</div>
+              <div class="small text-muted">{{ t('quick_stats_doctors') }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="sh-stat-card h-100">
+              <div class="sh-stat-icon mb-2"><i class="bi bi-map"></i></div>
+              <div class="fs-2 fw-bold text-primary">{{ stats.districts }}</div>
+              <div class="small text-muted">{{ t('quick_stats_districts') }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="sh-stat-card h-100">
+              <div class="sh-stat-icon mb-2"><i class="bi bi-heart-pulse"></i></div>
+              <div class="fs-2 fw-bold text-primary">{{ stats.specialties }}</div>
+              <div class="small text-muted">{{ t('quick_stats_specialties') }}</div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="sh-card p-3">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <span class="badge badge-demo mb-1">{{ t('demo_badge') }}</span>
+                  <div class="small text-muted">{{ t('demo_notice_text') }}</div>
+                </div>
+                <a href="{{ url_for('public.hospital_search') }}" class="btn btn-sm btn-outline-primary">
+                  Browse All Hospitals &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Hospital Directory Search -->
+<section class="container mt-5">
+  <div class="sh-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h2 class="h5 fw-bold mb-0"><i class="bi bi-funnel text-primary me-2"></i>Find Hospitals by District, Type or Pincode</h2>
+      <a href="{{ url_for('public.hospital_search') }}" class="small text-decoration-none fw-semibold">Advanced Map &amp; Facility Filters &rarr;</a>
+    </div>
+    <form method="get" action="{{ url_for('public.hospital_search') }}" class="row g-2">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control" placeholder="Hospital name, city, or 6-digit TN pincode (e.g. 600018)">
+      </div>
+      <div class="col-md-3">
+        <select name="district" class="form-select">
+          <option value="">{{ t('all_districts') }}</option>
+          {% for d in districts %}
+            <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="hospital_type" class="form-select">
+          <option value="">{{ t('all_types') }}</option>
+          {% for ht in hospital_types %}
+            <option value="{{ ht }}">{{ ht }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">{{ t('search_btn') }}</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Featured Verified Hospitals -->
+<section class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Verified Hospitals Across Tamil Nadu</h2>
+    <a href="{{ url_for('public.hospital_search') }}" class="btn btn-sm btn-outline-primary">View All & Map</a>
+  </div>
+  <div class="row g-4">
+    {% for h in featured_hospitals %}
+      <div class="col-md-6 col-lg-4">
+        <div class="sh-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex flex-wrap gap-1 mb-2">
+            <span class="badge badge-verified"><i class="bi bi-patch-check-fill me-1"></i>{{ t('verified_badge') }}</span>
+            <span class="badge badge-soft-blue">{{ h.hospital_type }}</span>
+            {% if h.is_demo %}
+              <span class="badge badge-demo">{{ t('demo_badge') }}</span>
+            {% endif %}
+            {% if h.emergency_available %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{{ t('emergency_24x7') }}</span>
+            {% endif %}
+          </div>
+          <h3 class="h5 fw-bold mb-1">{{ h.name }}</h3>
+          <p class="small text-muted mb-2">
+            <i class="bi bi-geo-alt me-1 text-primary"></i>{{ h.city }}, {{ h.district }} &ndash; {{ h.pincode }}
+          </p>
+          <p class="small text-secondary flex-grow-1">{{ (h.description or '')[:125] }}{% if h.description and h.description|length > 125 %}...{% endif %}</p>
+          <div class="mb-3 d-flex flex-wrap gap-1">
+            {% for sp in h.specializations[:3] %}
+              <span class="badge bg-light text-dark border">{{ sp.name_ta if lang == 'ta' else sp.name }}</span>
+            {% endfor %}
+            {% if h.specializations|length > 3 %}
+              <span class="badge bg-light text-muted border">+{{ h.specializations|length - 3 }} more</span>
+            {% endif %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <span class="small fw-semibold text-primary"><i class="bi bi-person-badge me-1"></i>{{ h.doctor_count }} Doctors</span>
+            <a href="{{ url_for('public.hospital_details', hospital_id=h.id) }}" class="btn btn-sm btn-primary">{{ t('view_details') }}</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Role Portals Callout -->
+<section class="container mt-5">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="sh-card p-4 h-100">
+        <h3 class="h5 fw-bold text-primary"><i class="bi bi-person-heart me-2"></i>For Patients</h3>
+        <p class="small text-muted">Explore verified Tamil Nadu hospitals, compare facilities side-by-side, inspect OpenStreetMap locations, and use non-diagnostic symptom navigation with privacy-first minimal sign-up.</p>
+        <a href="{{ url_for('auth.patient_register') }}" class="btn btn-sm btn-outline-primary">Patient Registration &rarr;</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sh-card p-4 h-100">
+        <h3 class="h5 fw-bold text-primary"><i class="bi bi-building-add me-2"></i>For Hospitals</h3>
+        <p class="small text-muted">Register with official license details and supporting documents. Once Admin-approved, manage facilities, specialties, and link reusable doctor profiles across branches.</p>
+        <a href="{{ url_for('auth.hospital_register') }}" class="btn btn-sm btn-outline-primary">Register Hospital &rarr;</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sh-card p-4 h-100">
+        <h3 class="h5 fw-bold text-primary"><i class="bi bi-shield-check me-2"></i>Admin Verification</h3>
+        <p class="small text-muted">Every new hospital and doctor enters as pending until an administrator reviews uploaded documents, verifies credentials, and maintains audit logs.</p>
+        <a href="{{ url_for('auth.admin_login') }}" class="btn btn-sm btn-outline-secondary">Admin Portal &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_hospitals') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1"><i class="bi bi-hospital text-primary me-2"></i>Tamil Nadu Hospital Search</h1>
+      <p class="small text-muted mb-0">Showing Admin-verified active hospitals. Select up to 4 hospitals to compare side-by-side.</p>
+    </div>
+    <a href="{{ url_for('public.hospital_compare') }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-columns-gap me-1"></i>Open Comparison Page
+    </a>
+  </div>
+
+  <!-- Filter Card -->
+  <div class="sh-card p-3 p-md-4 mb-4">
+    <form method="get" action="{{ url_for('public.hospital_search') }}" class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Keyword / City / Pincode</label>
+        <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="Name, city, 600018...">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">{{ t('filter_district') }}</label>
+        <select name="district" class="form-select">
+          <option value="">{{ t('all_districts') }}</option>
+          {% for d in districts %}
+            <option value="{{ d }}" {% if filters.district == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">{{ t('filter_type') }}</label>
+        <select name="hospital_type" class="form-select">
+          <option value="">{{ t('all_types') }}</option>
+          {% for ht in hospital_types %}
+            <option value="{{ ht }}" {% if filters.hospital_type == ht %}selected{% endif %}>{{ ht }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">{{ t('filter_specialty') }}</label>
+        <select name="specialization_id" class="form-select">
+          <option value="">{{ t('all_specialties') }}</option>
+          {% for sp in specializations %}
+            <option value="{{ sp.id }}" {% if filters.specialization_id == sp.id|string %}selected{% endif %}>{{ sp.name_ta if lang == 'ta' else sp.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">{{ t('filter_facility') }}</label>
+        <select name="facility_id" class="form-select">
+          <option value="">{{ t('all_facilities') }}</option>
+          {% for fac in facilities %}
+            <option value="{{ fac.id }}" {% if filters.facility_id == fac.id|string %}selected{% endif %}>{{ fac.name_ta if lang == 'ta' else fac.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex align-items-center pt-2">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="emergencyOnly" name="emergency_only" value="1" {% if filters.emergency_only %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="emergencyOnly">24x7 / Emergency Care Only</label>
+        </div>
+      </div>
+      <div class="col-md-8 d-flex justify-content-md-end gap-2 pt-2">
+        <a href="{{ url_for('public.hospital_search') }}" class="btn btn-outline-secondary btn-sm px-3">{{ t('reset_filters') }}</a>
+        <button type="submit" class="btn btn-primary btn-sm px-4">{{ t('apply_filters') }}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Leaflet OpenStreetMap -->
+  <div class="sh-card p-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 fw-bold mb-0"><i class="bi bi-map text-primary me-1"></i>OpenStreetMap Hospital Locations ({{ hospitals|length }} found)</h2>
+      <span class="small text-muted">Click any marker for quick hospital summary</span>
+    </div>
+    <div id="hospitalsMap" class="sh-map"></div>
+  </div>
+
+  <!-- Results Grid -->
+  {% if hospitals %}
+    <div class="row g-4">
+      {% for h in hospitals %}
+        <div class="col-md-6 col-lg-4">
+          <div class="sh-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div class="d-flex flex-wrap gap-1">
+                <span class="badge badge-verified"><i class="bi bi-patch-check-fill me-1"></i>{{ t('verified_badge') }}</span>
+                <span class="badge badge-soft-blue">{{ h.hospital_type }}</span>
+                {% if h.is_demo %}<span class="badge badge-demo">{{ t('demo_badge') }}</span>{% endif %}
+              </div>
+              <div class="form-check">
+                <input class="form-check-input compare-checkbox" type="checkbox" value="{{ h.id }}" id="cmp_{{ h.id }}">
+                <label class="form-check-label small fw-semibold" for="cmp_{{ h.id }}">{{ t('add_to_compare') }}</label>
+              </div>
+            </div>
+
+            <h3 class="h5 fw-bold mb-1">{{ h.name }}</h3>
+            <div class="small text-muted mb-2">
+              <i class="bi bi-geo-alt me-1 text-primary"></i>{{ h.address }}, {{ h.city }}, {{ h.district }} &ndash; {{ h.pincode }}
+            </div>
+            <div class="small text-muted mb-2">
+              <i class="bi bi-telephone me-1 text-primary"></i>{{ h.phone }}
+              {% if h.emergency_available %}
+                <span class="badge bg-danger-subtle text-danger ms-2">{{ t('emergency_24x7') }}</span>
+              {% endif %}
+            </div>
+
+            <div class="mb-2 d-flex flex-wrap gap-1">
+              {% for sp in h.specializations[:4] %}
+                <span class="badge bg-light text-dark border">{{ sp.name_ta if lang == 'ta' else sp.name }}</span>
+              {% endfor %}
+            </div>
+            <div class="mb-3 d-flex flex-wrap gap-1 flex-grow-1 align-content-start">
+              {% for fac in h.facilities[:3] %}
+                <span class="badge bg-primary-subtle text-primary-emphasis">{{ fac.name_ta if lang == 'ta' else fac.name }}</span>
+              {% endfor %}
+              {% if h.facilities|length > 3 %}
+                <span class="badge bg-light text-muted border">+{{ h.facilities|length - 3 }} facilities</span>
+              {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <span class="small fw-semibold text-primary">{{ h.doctor_count }} Verified Doctors</span>
+              <a href="{{ url_for('public.hospital_details', hospital_id=h.id) }}" class="btn btn-sm btn-primary">{{ t('view_details') }}</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="sh-card p-5 text-center">
+      <i class="bi bi-search fs-1 text-muted"></i>
+      <h2 class="h5 fw-bold mt-2">No verified hospitals matched your filters</h2>
+      <p class="small text-muted mb-3">Try clearing some facility or district filters to view more Tamil Nadu hospitals.</p>
+      <a href="{{ url_for('public.hospital_search') }}" class="btn btn-primary btn-sm">Show All Verified Hospitals</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    window.initHospitalDirectoryMap("hospitalsMap", {{ map_points | tojson }});
+  });
+</script>
+{% endblock %}

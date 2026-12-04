@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <div class="d-flex flex-wrap gap-1 mb-1">
+        <span class="badge badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Admin Approved</span>
+        <span class="badge badge-soft-blue">{{ hospital.hospital_type }}</span>
+        {% if hospital.is_demo %}<span class="badge badge-demo">{{ t('demo_badge') }}</span>{% endif %}
+      </div>
+      <h1 class="h3 fw-bold mb-0">{{ hospital.name }}</h1>
+      <p class="small text-muted mb-0">Registration No: <code>{{ hospital.registration_number }}</code> &bull; {{ hospital.city }}, {{ hospital.district }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('public.hospital_details', hospital_id=hospital.id) }}" class="btn btn-sm btn-outline-primary">View Public Listing</a>
+      <a href="{{ url_for('hospital.doctor_management') }}" class="btn btn-sm btn-primary"><i class="bi bi-person-badge me-1"></i>Manage Doctors ({{ doc_stats.total or 0 }})</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="sh-stat-card">
+        <div class="small text-muted">Total Linked Doctors</div>
+        <div class="fs-3 fw-bold text-primary">{{ doc_stats.total or 0 }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sh-stat-card">
+        <div class="small text-muted">Active &amp; Verified Doctors</div>
+        <div class="fs-3 fw-bold text-success">{{ doc_stats.active_approved or 0 }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sh-stat-card">
+        <div class="small text-muted">Uploaded Verification Docs</div>
+        <div class="fs-3 fw-bold text-primary">{{ documents|length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Edit Profile, Facilities & Specializations -->
+    <div class="col-lg-8">
+      <div class="sh-card p-4">
+        <h2 class="h5 fw-bold text-primary mb-3"><i class="bi bi-pencil-square me-2"></i>Edit Hospital Profile, Facilities &amp; Specializations</h2>
+        <form method="post" action="{{ url_for('hospital.dashboard') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="update_profile">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label fw-semibold small">Hospital Name *</label>
+              <input type="text" name="name" class="form-control" value="{{ hospital.name }}" required>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold small">Hospital Type *</label>
+              <select name="hospital_type" class="form-select" required>
+                {% for ht in hospital_types %}
+                  <option value="{{ ht }}" {% if hospital.hospital_type == ht %}selected{% endif %}>{{ ht }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Address *</label>
+              <input type="text" name="address" class="form-control" value="{{ hospital.address }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">City *</label>
+              <input type="text" name="city" class="form-control" value="{{ hospital.city }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">District *</label>
+              <select name="district" class="form-select" required>
+                {% for d in districts %}
+                  <option value="{{ d }}" {% if hospital.district == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Pincode *</label>
+              <input type="text" name="pincode" class="form-control" pattern="6\d{5}" value="{{ hospital.pincode }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Phone *</label>
+              <input type="text" name="phone" class="form-control" value="{{ hospital.phone }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Contact Email *</label>
+              <input type="email" name="email" class="form-control" value="{{ hospital.email }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Website</label>
+              <input type="url" name="website" class="form-control" value="{{ hospital.website or '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Latitude</label>
+              <input type="text" name="latitude" class="form-control" value="{{ hospital.latitude or '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Longitude</label>
+              <input type="text" name="longitude" class="form-control" value="{{ hospital.longitude or '' }}">
+            </div>
+            <div class="col-md-6 d-flex align-items-end gap-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="editEmerg" name="emergency_available" value="1" {% if hospital.emergency_available %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="editEmerg">24x7 Emergency</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="edit247" name="is_24x7" value="1" {% if hospital.is_24x7 %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold" for="edit247">Open 24x7</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Description</label>
+              <textarea name="description" rows="2" class="form-control">{{ hospital.description or '' }}</textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Specializations *</label>
+              <div class="border rounded p-2 bg-light" style="max-height: 200px; overflow-y: auto;">
+                {% for sp in all_specs %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="specializations" value="{{ sp.id }}" id="dsp_{{ sp.id }}" {% if sp.id in selected_specs %}checked{% endif %}>
+                    <label class="form-check-label small" for="dsp_{{ sp.id }}">{{ sp.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Facilities</label>
+              <div class="border rounded p-2 bg-light" style="max-height: 200px; overflow-y: auto;">
+                {% for fac in all_facs %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="facilities" value="{{ fac.id }}" id="dfac_{{ fac.id }}" {% if fac.id in selected_facs %}checked{% endif %}>
+                    <label class="form-check-label small" for="dfac_{{ fac.id }}">{{ fac.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Supporting Documents -->
+    <div class="col-lg-4">
+      <div class="sh-card p-4">
+        <h2 class="h6 fw-bold text-primary mb-3"><i class="bi bi-file-earmark-medical me-2"></i>Verification Documents</h2>
+        <form method="post" action="{{ url_for('hospital.dashboard') }}" enctype="multipart/form-data" class="mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="upload_document">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Document Type</label>
+            <input type="text" name="document_type" class="form-control form-control-sm" value="Updated Accreditation / License" required>
+          </div>
+          <div class="mb-2">
+            <input type="file" name="supporting_document" class="form-control form-control-sm" accept=".pdf,.png,.jpg,.jpeg" required>
+          </div>
+          <button type="submit" class="btn btn-sm btn-outline-primary w-100">Upload Document</button>
+        </form>
+
+        <div class="list-group list-group-flush small">
+          {% for doc in documents %}
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">{{ doc.document_type }}</div>
+                <div class="text-muted">{{ doc.original_filename }}</div>
+              </div>
+              <a href="{{ url_for('public.download_document', doc_id=doc.id) }}" target="_blank" class="btn btn-sm btn-outline-secondary">View</a>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No documents uploaded yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

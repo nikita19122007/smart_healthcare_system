@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Management{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1"><i class="bi bi-person-badge text-primary me-2"></i>Doctor Management</h1>
+      <p class="small text-muted mb-0">{{ hospital.name }} &mdash; Add new doctors (queued for Admin verification), link existing reusable doctor profiles across hospitals, or update timings &amp; availability.</p>
+    </div>
+    <a href="{{ url_for('hospital.dashboard') }}" class="btn btn-sm btn-outline-primary">&larr; Back to Hospital Dashboard</a>
+  </div>
+
+  <!-- Add New OR Link Existing Reusable Doctor -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="sh-card p-4 h-100">
+        <h2 class="h6 fw-bold text-primary mb-3"><i class="bi bi-person-plus me-2"></i>Register New Doctor Profile</h2>
+        <form method="post" action="{{ url_for('hospital.doctor_management') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="add_new">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Doctor Full Name *</label>
+              <input type="text" name="full_name" class="form-control form-control-sm" placeholder="Dr. ..." required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Medical Council Reg. No * (Unique)</label>
+              <input type="text" name="medical_council_reg_no" class="form-control form-control-sm" placeholder="TNMC-12345" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Qualification *</label>
+              <input type="text" name="qualification" class="form-control form-control-sm" placeholder="MBBS, MD (General Medicine)" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Specialization *</label>
+              <select name="specialization_id" class="form-select form-select-sm" required>
+                <option value="">Choose...</option>
+                {% for sp in specializations %}
+                  <option value="{{ sp.id }}">{{ sp.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">Exp (Yrs)</label>
+              <input type="number" name="experience_years" class="form-control form-control-sm" min="0" max="70" value="5" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Consultation Timings *</label>
+              <input type="text" name="consultation_timings" class="form-control form-control-sm" placeholder="09:00 AM - 01:00 PM" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Days</label>
+              <input type="text" name="consultation_days" class="form-control form-control-sm" value="Mon - Sat">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Availability</label>
+              <select name="availability_status" class="form-select form-select-sm">
+                <option value="available">Available</option>
+                <option value="on_leave">On Leave</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold">Department</label>
+              <input type="text" name="department" class="form-control form-control-sm" placeholder="e.g. Cardiology OPD">
+            </div>
+            <div class="col-md-7">
+              <label class="form-label small fw-semibold">Short Bio</label>
+              <input type="text" name="bio" class="form-control form-control-sm" placeholder="Brief clinical experience">
+            </div>
+            <div class="col-12 mt-2">
+              <button type="submit" class="btn btn-primary btn-sm px-3">Add Doctor (Submit for Admin Verification)</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="sh-card p-4 h-100 border-primary-subtle">
+        <h2 class="h6 fw-bold text-primary mb-2"><i class="bi bi-link-45deg me-1"></i>Link Existing Reusable Doctor Profile</h2>
+        <p class="small text-muted mb-3">Doctors practicing at multiple hospitals can be linked here using their Medical Council Registration Number.</p>
+        <form method="post" action="{{ url_for('hospital.doctor_management') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="link_existing">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Existing Doctor Reg. Number *</label>
+            <input type="text" name="existing_reg_no" list="reusableDocsList" class="form-control form-control-sm" placeholder="e.g. TNMC-DEMO-45102" required>
+            <datalist id="reusableDocsList">
+              {% for rd in reusable_doctors %}
+                <option value="{{ rd.medical_council_reg_no }}">{{ rd.full_name }} ({{ rd.specialization_name }})</option>
+              {% endfor %}
+            </datalist>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Timings at Your Hospital *</label>
+              <input type="text" name="consultation_timings" class="form-control form-control-sm" placeholder="04:00 PM - 07:00 PM" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Days</label>
+              <input type="text" name="consultation_days" class="form-control form-control-sm" value="Mon, Wed, Fri">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Department</label>
+              <input type="text" name="department" class="form-control form-control-sm" placeholder="Visiting Consultant">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Availability</label>
+              <select name="availability_status" class="form-select form-select-sm">
+                <option value="available">Available</option>
+                <option value="on_leave">On Leave</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100 mt-1">Link Reusable Doctor to This Hospital</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current Doctors Table -->
+  <div class="sh-card p-4">
+    <h2 class="h5 fw-bold mb-3">Doctors Associated with {{ hospital.name }} ({{ doctors|length }})</h2>
+    {% if doctors %}
+      <div class="table-responsive">
+        <table class="table align-middle table-hover">
+          <thead class="table-light small">
+            <tr>
+              <th>Doctor &amp; Reg. No</th>
+              <th>Specialization</th>
+              <th>Verification</th>
+              <th>Schedule &amp; Availability at This Hospital</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in doctors %}
+              <tr class="{% if not d.dh_active %}table-secondary opacity-75{% endif %}">
+                <td>
+                  <div class="fw-bold">{{ d.full_name }}</div>
+                  <div class="small text-muted">{{ d.qualification }} &bull; {{ d.experience_years }} yrs</div>
+                  <code class="small">{{ d.medical_council_reg_no }}</code>
+                </td>
+                <td><span class="badge badge-soft-blue">{{ d.specialization_name }}</span></td>
+                <td>
+                  {% if d.verification_status == 'approved' %}
+                    <span class="badge badge-verified">Admin Approved</span>
+                  {% elif d.verification_status == 'pending' %}
+                    <span class="badge badge-pending">Pending Admin</span>
+                  {% else %}
+                    <span class="badge badge-rejected">Rejected</span>
+                  {% endif %}
+                  {% if not d.dh_active %}
+                    <div><span class="badge bg-secondary mt-1">Deactivated Here</span></div>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('hospital.doctor_management') }}" class="row g-1 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="update_assignment">
+                    <input type="hidden" name="dh_id" value="{{ d.dh_id }}">
+                    <div class="col-md-5">
+                      <input type="text" name="consultation_timings" class="form-control form-control-sm" value="{{ d.consultation_timings }}" required>
+                    </div>
+                    <div class="col-md-3">
+                      <input type="text" name="consultation_days" class="form-control form-control-sm" value="{{ d.consultation_days }}">
+                    </div>
+                    <div class="col-md-4">
+                      <select name="availability_status" class="form-select form-select-sm">
+                        <option value="available" {% if d.availability_status == 'available' %}selected{% endif %}>Available</option>
+                        <option value="on_leave" {% if d.availability_status == 'on_leave' %}selected{% endif %}>On Leave</option>
+                        <option value="unavailable" {% if d.availability_status == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                      </select>
+                    </div>
+                    <div class="col-md-5">
+                      <input type="text" name="department" class="form-control form-control-sm" value="{{ d.department or '' }}" placeholder="Department">
+                    </div>
+                    {% if d.created_by_hospital_id == hospital.id %}
+                      <div class="col-md-4">
+                        <input type="text" name="qualification" class="form-control form-control-sm" value="{{ d.qualification }}">
+                      </div>
+                      <div class="col-md-3">
+                        <input type="number" name="experience_years" class="form-control form-control-sm" value="{{ d.experience_years }}" min="0" max="70">
+                      </div>
+                    {% endif %}
+                    <div class="col-12 mt-1">
+                      <button type="submit" class="btn btn-sm btn-outline-primary">Save Schedule</button>
+                    </div>
+                  </form>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('hospital.doctor_management') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="toggle_active">
+                    <input type="hidden" name="dh_id" value="{{ d.dh_id }}">
+                    <input type="hidden" name="new_state" value="{{ 0 if d.dh_active else 1 }}">
+                    <button type="submit" class="btn btn-sm {% if d.dh_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                      {{ 'Deactivate' if d.dh_active else 'Reactivate' }}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small text-muted mb-0">No doctors linked yet. Add a new doctor or link an existing reusable doctor above.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

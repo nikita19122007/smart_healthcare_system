@@ -1,0 +1,88 @@
+"""Master reference data for Tamil Nadu districts, hospital types, specializations, and facilities."""
+
+TAMIL_NADU_DISTRICTS = [
+    {"name": "Ariyalur", "ta": "அரியலூர்", "lat": 11.1401, "lng": 79.0786},
+    {"name": "Chengalpattu", "ta": "செங்கல்பட்டு", "lat": 12.6921, "lng": 79.9756},
+    {"name": "Chennai", "ta": "சென்னை", "lat": 13.0827, "lng": 80.2707},
+    {"name": "Coimbatore", "ta": "கோயம்புத்தூர்", "lat": 11.0168, "lng": 76.9558},
+    {"name": "Cuddalore", "ta": "கடலூர்", "lat": 11.7480, "lng": 79.7714},
+    {"name": "Dharmapuri", "ta": "தருமபுரி", "lat": 12.1211, "lng": 78.1582},
+    {"name": "Dindigul", "ta": "திண்டுக்கல்", "lat": 10.3624, "lng": 77.9695},
+    {"name": "Erode", "ta": "ஈரோடு", "lat": 11.3410, "lng": 77.7172},
+    {"name": "Kallakurichi", "ta": "கள்ளக்குறிச்சி", "lat": 11.7384, "lng": 78.9639},
+    {"name": "Kanchipuram", "ta": "காஞ்சிபுரம்", "lat": 12.8342, "lng": 79.7036},
+    {"name": "Kanyakumari", "ta": "கன்னியாகுமரி", "lat": 8.0883, "lng": 77.5385},
+    {"name": "Karur", "ta": "கரூர்", "lat": 10.9601, "lng": 78.0766},
+    {"name": "Krishnagiri", "ta": "கிருஷ்ணகிரி", "lat": 12.5186, "lng": 78.2137},
+    {"name": "Madurai", "ta": "மதுரை", "lat": 9.9252, "lng": 78.1198},
+    {"name": "Mayiladuthurai", "ta": "மயிலாடுதுறை", "lat": 11.1018, "lng": 79.6520},
+    {"name": "Nagapattinam", "ta": "நாகப்பட்டினம்", "lat": 10.7672, "lng": 79.8449},
+    {"name": "Namakkal", "ta": "நாமக்கல்", "lat": 11.2189, "lng": 78.1674},
+    {"name": "Nilgiris", "ta": "நீலகிரி", "lat": 11.4102, "lng": 76.6950},
+    {"name": "Perambalur", "ta": "பெரம்பலூர்", "lat": 11.2320, "lng": 78.8807},
+    {"name": "Pudukkottai", "ta": "புதுக்கோட்டை", "lat": 10.3797, "lng": 78.8208},
+    {"name": "Ramanathapuram", "ta": "இராமநாதபுரம்", "lat": 9.3639, "lng": 78.8395},
+    {"name": "Ranipet", "ta": "இராணிப்பேட்டை", "lat": 12.9275, "lng": 79.3330},
+    {"name": "Salem", "ta": "சேலம்", "lat": 11.6643, "lng": 78.1460},
+    {"name": "Sivaganga", "ta": "சிவகங்கை", "lat": 9.8433, "lng": 78.4809},
+    {"name": "Tenkasi", "ta": "தென்காசி", "lat": 8.9590, "lng": 77.3152},
+    {"name": "Thanjavur", "ta": "தஞ்சாவூர்", "lat": 10.7870, "lng": 79.1378},
+    {"name": "Theni", "ta": "தேனி", "lat": 10.0104, "lng": 77.4768},
+    {"name": "Thoothukudi", "ta": "தூத்துக்குடி", "lat": 8.7642, "lng": 78.1348},
+    {"name": "Tiruchirappalli", "ta": "திருச்சிராப்பள்ளி", "lat": 10.7905, "lng": 78.7047},
+    {"name": "Tirunelveli", "ta": "திருநெல்வேலி", "lat": 8.7139, "lng": 77.7567},
+    {"name": "Tirupathur", "ta": "திருப்பத்தூர்", "lat": 12.4950, "lng": 78.5678},
+    {"name": "Tiruppur", "ta": "திருப்பூர்", "lat": 11.1085, "lng": 77.3411},
+    {"name": "Tiruvallur", "ta": "திருவள்ளூர்", "lat": 13.1438, "lng": 79.9089},
+    {"name": "Tiruvannamalai", "ta": "திருவண்ணாமலை", "lat": 12.2253, "lng": 79.0747},
+    {"name": "Tiruvarur", "ta": "திருவாரூர்", "lat": 10.7661, "lng": 79.6344},
+    {"name": "Vellore", "ta": "வேலூர்", "lat": 12.9165, "lng": 79.1325},
+    {"name": "Viluppuram", "ta": "விழுப்புரம்", "lat": 11.9401, "lng": 79.4861},
+    {"name": "Virudhunagar", "ta": "விருதுநகர்", "lat": 9.5680, "lng": 77.9624},
+]
+
+DISTRICT_COORDS = {d["name"]: (d["lat"], d["lng"]) for d in TAMIL_NADU_DISTRICTS}
+DISTRICT_NAMES = [d["name"] for d in TAMIL_NADU_DISTRICTS]
+
+HOSPITAL_TYPES = [
+    "Government",
+    "Private",
+    "Trust",
+    "Multispeciality",
+    "Clinic",
+    "Teaching",
+]
+
+DEFAULT_SPECIALIZATIONS = [
+    ("General Medicine", "பொது மருத்துவம்", "Primary adult medical care, fevers, infections, and chronic care.", "bi-clipboard2-pulse"),
+    ("Cardiology", "இதயவியல்", "Heart and blood vessel evaluation and cardiac care.", "bi-heart-pulse"),
+    ("Pediatrics", "குழந்தை மருத்துவம்", "Medical care for infants, children, and adolescents.", "bi-emoji-smile"),
+    ("Orthopedics", "எலும்பியல்", "Bone, joint, spine, fracture, and musculoskeletal care.", "bi-bandaid"),
+    ("Dermatology", "தோல் மருத்துவம்", "Skin, hair, and nail conditions.", "bi-droplet"),
+    ("Obstetrics & Gynecology", "மகப்பேறு மற்றும் மகளிர் மருத்துவம்", "Women's health, maternity, and prenatal care.", "bi-person-heart"),
+    ("ENT (Ear, Nose & Throat)", "காது, மூக்கு, தொண்டை மருத்துவம்", "Ear, nose, throat, sinus, and hearing care.", "bi-ear"),
+    ("Ophthalmology", "கண் மருத்துவம்", "Eye examinations, vision care, and cataract management.", "bi-eye"),
+    ("Neurology", "நரம்பியல்", "Brain, spinal cord, nerve, and headache care.", "bi-activity"),
+    ("Gastroenterology", "இரைப்பை குடல் மருத்துவம்", "Digestive tract, liver, and abdominal care.", "bi-capsule"),
+    ("Pulmonology", "நுரையீரல் மருத்துவம்", "Respiratory, asthma, bronchitis, and lung care.", "bi-lungs"),
+    ("Psychiatry", "மனநல மருத்துவம்", "Mental health, stress, anxiety, and sleep support.", "bi-chat-heart"),
+    ("Dentistry", "பல் மருத்துவம்", "Dental, gum, and oral health care.", "bi-shield-plus"),
+    ("Urology & Nephrology", "சிறுநீரக மருத்துவம்", "Kidney, urinary tract, and dialysis care.", "bi-droplet-half"),
+    ("Endocrinology", "நாளமில்லா சுரப்பி மருத்துவம்", "Diabetes, thyroid, and hormonal conditions.", "bi-thermometer-half"),
+    ("Emergency & Trauma Care", "அவசர மற்றும் விபத்து சிகிச்சை", "24x7 acute injury, stabilization, and urgent care.", "bi-hospital"),
+]
+
+DEFAULT_FACILITIES = [
+    ("24x7 Emergency Unit", "24x7 அவசர சிகிச்சை பிரிவு", "Emergency", "bi-ambulance"),
+    ("ICU (Intensive Care Unit)", "தீவிர சிகிச்சை பிரிவு (ICU)", "Critical Care", "bi-heart-pulse"),
+    ("NICU (Neonatal ICU)", "பச்சிளம் குழந்தை தீவிர சிகிச்சை (NICU)", "Critical Care", "bi-emoji-smile"),
+    ("Ambulance Service", "ஆம்புலன்ஸ் சேவை", "Emergency", "bi-truck"),
+    ("Diagnostic Lab & Pathology", "ஆய்வகம் & நோய்க்குறியியல்", "Diagnostics", "bi-microscope"),
+    ("Radiology (X-Ray / CT / MRI)", "கதிரியக்கவியல் (X-Ray / CT / MRI)", "Diagnostics", "bi-radioactive"),
+    ("24x7 Pharmacy", "24x7 மருந்தகம்", "Support", "bi-capsule-pill"),
+    ("Blood Bank", "இரத்த வங்கி", "Critical Care", "bi-droplet-fill"),
+    ("Operation Theatre", "அறுவை சிகிச்சை அரங்கம்", "Surgical", "bi-scissors"),
+    ("Dialysis Unit", "டயாலிசிஸ் பிரிவு", "Specialty", "bi-water"),
+    ("Teleconsultation", "தொலை மருத்துவ ஆலோசனை", "Support", "bi-camera-video"),
+    ("Wheelchair Accessible", "சக்கர நாற்காலி வசதி", "Accessibility", "bi-universal-access"),
+]
